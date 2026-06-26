@@ -24,19 +24,31 @@
     }
 
     header h1 {
-      font-size: 2rem;
+      font-size: 2.4rem;
       letter-spacing: 0.1em;
       text-transform: uppercase;
+      color: #fff;
     }
 
-    header h1 .rojo  { color: #d32f2f; }
-    header h1 .amarillo { color: #f9c313; }
-    header h1 .verde { color: #2e7d32; }
+    header h2 {
+      font-size: 1.1rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #fff;
+      font-weight: 400;
+      margin-top: 0.3rem;
+    }
+
+    .rojo     { color: #fff; }
+    .amarillo { color: #fff; }
+    .verde    { color: #fff; }
 
     header p {
-      font-size: 1rem;
-      color: #aaa;
-      margin-top: 0.4rem;
+      font-size: 0.9rem;
+      color: #666;
+      margin-top: 0.8rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
     }
 
     .gallery {
@@ -60,61 +72,86 @@
       max-width: 500px;
       border-radius: 10px;
       box-shadow: 0 4px 24px rgba(0,0,0,0.6);
-      transition: transform 0.3s ease;
+      transition: transform 0.3s ease, filter 0.3s ease;
       display: block;
     }
 
     .gallery img:hover {
       transform: scale(1.02);
+      filter: brightness(0.75);
     }
 
     footer {
       margin-top: 3rem;
       font-size: 0.8rem;
-      color: #555;
+      color: #444;
     }
 
-    dialog {
-      background: transparent;
-      border: none;
-      padding: 0;
-      max-width: 100vw;
-      max-height: 100vh;
+    /* Lightbox */
+    #lightbox {
+      display: none;
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      display: none;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 999;
       justify-content: center;
       align-items: center;
-      cursor: zoom-out;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
     }
 
-    dialog::backdrop {
-      background: rgba(0,0,0,0.92);
-    }
-
-    dialog.active {
+    #lightbox.active {
       display: flex;
     }
 
-    dialog img {
+    #lightbox-inner {
+      position: relative;
+      cursor: default;
+      overflow: auto;
       max-width: 95vw;
       max-height: 95vh;
-      border-radius: 6px;
-      box-shadow: 0 0 40px rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    #lightbox-img {
+      border-radius: 8px;
+      box-shadow: 0 0 60px rgba(0,0,0,0.9);
+      transition: transform 0.2s ease;
+      transform-origin: top left;
+      cursor: zoom-in;
+      display: block;
+      max-width: 90vw;
+      max-height: 90vh;
+    }
+
+    #lightbox-img.zoomed {
+      cursor: zoom-out;
+      max-width: none;
+      max-height: none;
     }
 
     #lightbox-close {
-      position: absolute;
+      position: fixed;
       top: 1rem;
       right: 1.2rem;
-      background: none;
+      background: rgba(0,0,0,0.5);
       border: none;
       color: #fff;
-      font-size: 2rem;
+      font-size: 1.8rem;
       cursor: pointer;
       line-height: 1;
+      border-radius: 50%;
+      width: 2.2rem;
+      height: 2.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #lightbox-close:hover {
+      background: rgba(255,255,255,0.15);
     }
   </style>
 </head>
@@ -122,40 +159,75 @@
   <header>
     <h1>
       <span class="rojo">P</span><span class="amarillo">a</span><span class="verde">s</span><span class="rojo">o</span>
-      <span class="amarillo">L</span><span class="verde">i</span><span class="rojo">b</span><span class="amarillo">r</span><span class="verde">e</span>
-      <span class="rojo">B</span><span class="amarillo">o</span><span class="verde">l</span><span class="rojo">i</span><span class="amarillo">v</span><span class="verde">i</span><span class="rojo">a</span>
+      <span class="amarillo"> </span>
+      <span class="verde">L</span><span class="rojo">i</span><span class="amarillo">b</span><span class="verde">r</span><span class="rojo">e</span>
     </h1>
-    <p>Cronograma de eventos</p>
+    <h2>Mixtura Boliviana 2</h2>
+    <p>Cronograma</p>
   </header>
 
   <div class="gallery">
-    <button class="img-btn" onclick="openLightbox('5039566578063707084.jpg')" aria-label="Ver cronograma parte 1 en pantalla completa">
+    <button class="img-btn" onclick="openLightbox('5039566578063707084.jpg')" aria-label="Ver cronograma parte 1">
       <img src="5039566578063707084.jpg" alt="Cronograma Paso Libre Bolivia - parte 1" />
     </button>
-    <button class="img-btn" onclick="openLightbox('5039566578063707085.jpg')" aria-label="Ver cronograma parte 2 en pantalla completa">
+    <button class="img-btn" onclick="openLightbox('5039566578063707085.jpg')" aria-label="Ver cronograma parte 2">
       <img src="5039566578063707085.jpg" alt="Cronograma Paso Libre Bolivia - parte 2" />
     </button>
   </div>
 
   <footer>Paso Libre Bolivia &copy; 2026</footer>
 
-  <dialog id="lightbox" aria-label="Cronograma ampliado">
+  <div id="lightbox" onclick="handleOverlayClick(event)">
     <button id="lightbox-close" onclick="closeLightbox()" aria-label="Cerrar">&#x2715;</button>
-    <img id="lightbox-img" src="#" alt="Cronograma ampliado" onclick="closeLightbox()" />
-  </dialog>
+    <div id="lightbox-inner">
+      <img id="lightbox-img" src="#" alt="Cronograma ampliado" onclick="toggleZoom(event)" />
+    </div>
+  </div>
 
   <script>
-    const lightbox = document.getElementById('lightbox');
+    const lightbox    = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
+    const inner       = document.getElementById('lightbox-inner');
+    let zoomed = false;
 
     function openLightbox(src) {
       lightboxImg.src = src;
+      lightboxImg.classList.remove('zoomed');
+      lightboxImg.style.transform = '';
+      zoomed = false;
       lightbox.classList.add('active');
     }
+
     function closeLightbox() {
       lightbox.classList.remove('active');
       lightboxImg.src = '#';
     }
+
+    function handleOverlayClick(e) {
+      if (e.target === lightbox || e.target === inner) closeLightbox();
+    }
+
+    function toggleZoom(e) {
+      e.stopPropagation();
+      if (!zoomed) {
+        lightboxImg.classList.add('zoomed');
+        lightboxImg.style.transform = 'scale(2)';
+        lightboxImg.style.transformOrigin = getOrigin(e);
+        zoomed = true;
+      } else {
+        lightboxImg.classList.remove('zoomed');
+        lightboxImg.style.transform = '';
+        zoomed = false;
+      }
+    }
+
+    function getOrigin(e) {
+      const r = lightboxImg.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width * 100).toFixed(1);
+      const y = ((e.clientY - r.top)  / r.height * 100).toFixed(1);
+      return `${x}% ${y}%`;
+    }
+
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') closeLightbox();
     });
